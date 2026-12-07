@@ -1,0 +1,50 @@
+[
+    {
+        "store_id":1,
+        "store_name":"Atlas Agadir Centre",
+        "city":"Agadir",
+        "region":"Souss-Massa"
+    },
+    {
+        "store_id":2,
+        "store_name":"Atlas Agadir Marina",
+        "city":"Agadir",
+        "region":"Souss-Massa"
+    },
+    {
+        "store_id":3,
+        "store_name":"Atlas Casablanca Centre",
+        "city":"Casablanca",
+        "region":"Casablanca-Settat"
+    },
+    {
+        "store_id":4,
+        "store_name":"Atlas Casablanca Maarif",
+        "city":"Casablanca",
+        "region":"Casablanca-Settat"
+    },
+    {
+        "store_id":5,
+        "store_name":"Atlas Marrakech Centre",
+        "city":"Marrakech",
+        "region":"Marrakech-Safi"
+    },
+    {
+        "store_id":6,
+        "store_name":"Atlas Marrakech Gueliz",
+        "city":"Marrakech",
+        "region":"Marrakech-Safi"
+    },
+    {
+        "store_id":7,
+        "store_name":"Atlas Rabat Centre",
+        "city":"Rabat",
+        "region":"Rabat-Sale-Kenitra"
+    },
+    {
+        "store_id":8,
+        "store_name":"Atlas Rabat Agdal",
+        "city":"Rabat",
+        "region":"Rabat-Sale-Kenitra"
+    }
+]

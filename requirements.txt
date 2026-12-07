@@ -1,0 +1,12 @@
+pandas #Manipulation des données
+numpy  #Génération des données
+openpyxl #	Lecture et écriture Excel
+pyarrow #	Traitement des données Parquet
+duckdb #Requêtes analytiques
+streamlit #Interface Web
+plotly #Visualisations
+pytest #Tests
+requests #Extraction via API
+prefect #Orchestration
+fastapi #Création de REST API
+uvicorn #Exécution du serveur API
