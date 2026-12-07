@@ -232,6 +232,76 @@ print("Stores:", len(stores))
 
 NUM_ORDERS = 20000
 
+# Define seasonal periods
+
+ramadan_periods = [
+    (pd.Timestamp("2025-03-02"), pd.Timestamp("2025-03-30")),
+    (pd.Timestamp("2026-02-19"), pd.Timestamp("2026-03-19"))
+]
+
+eid_fitr_periods = [
+    (pd.Timestamp("2025-03-24"), pd.Timestamp("2025-03-31")),
+    (pd.Timestamp("2026-03-13"), pd.Timestamp("2026-03-20"))
+]
+
+eid_adha_periods = [
+    (pd.Timestamp("2025-05-31"), pd.Timestamp("2025-06-07")),
+    (pd.Timestamp("2026-05-20"), pd.Timestamp("2026-05-27"))
+]
+
+summer_periods = [
+    (pd.Timestamp("2025-06-01"), pd.Timestamp("2025-08-19")),
+    (pd.Timestamp("2026-06-01"), pd.Timestamp("2026-08-19"))
+]
+
+school_periods = [
+    (pd.Timestamp("2025-08-20"), pd.Timestamp("2025-09-15")),
+    (pd.Timestamp("2026-08-20"), pd.Timestamp("2026-09-15"))
+]
+
+# Define all sales dates
+
+all_dates = pd.date_range(
+    "2025-01-01",
+    "2026-11-30"
+)
+
+# Set default date weights
+
+date_weights = np.ones(len(all_dates))
+
+# Increase demand during seasonal periods
+
+for start_date, end_date in ramadan_periods:
+    date_weights[
+        (all_dates >= start_date) & (all_dates <= end_date)
+    ] = 1.10
+
+for start_date, end_date in summer_periods:
+    date_weights[
+        (all_dates >= start_date) & (all_dates <= end_date)
+    ] = 1.05
+
+for start_date, end_date in eid_adha_periods:
+    date_weights[
+        (all_dates >= start_date) & (all_dates <= end_date)
+    ] = 1.25
+
+for start_date, end_date in eid_fitr_periods:
+    date_weights[
+        (all_dates >= start_date) & (all_dates <= end_date)
+    ] = 1.30
+
+for start_date, end_date in school_periods:
+    date_weights[
+        (all_dates >= start_date) & (all_dates <= end_date)
+    ] = 1.25
+
+# Convert weights into probabilities
+
+date_probabilities = date_weights / date_weights.sum()
+
+
 orders = pd.DataFrame({
     "order_id": range(1, NUM_ORDERS + 1),
 
@@ -246,8 +316,9 @@ orders = pd.DataFrame({
     ),
 
     "order_date": rng.choice(
-        pd.date_range("2025-01-01", "2026-11-30"),
-        size=NUM_ORDERS
+        all_dates,
+        size=NUM_ORDERS,
+        p=date_probabilities
     ),
 
     "status": rng.choice(
@@ -280,27 +351,71 @@ print("Total sales lines:", orders["num_lines"].sum())
 print("Minimum lines per order:", orders["num_lines"].min())
 print("Maximum lines per order:", orders["num_lines"].max())
 
+# Group products by category
+
+category_product_ids = {}
+
+for category in categories:
+    category_product_ids[category] = products.loc[
+        products["category"] == category,
+        "product_id"
+    ].tolist()
+
 # Create sales lines
 
 sales_lines = []
 
 line_id = 1
 
-for _, order in orders.iterrows():
+for index, order in orders.iterrows():
 
     for i in range(order["num_lines"]):
+
+        order_date = order["order_date"]
+
+        # Select category based on the seasonal event
+
+        if any(start <= order_date <= end for start, end in school_periods):
+            category_probabilities = [0.25, 0.10, 0.25, 0.40]
+
+        elif any(start <= order_date <= end for start, end in eid_fitr_periods):
+            category_probabilities = [0.15, 0.10, 0.40, 0.35]
+
+        elif any(start <= order_date <= end for start, end in eid_adha_periods):
+            category_probabilities = [0.35, 0.20, 0.20, 0.25]
+
+        elif any(start <= order_date <= end for start, end in ramadan_periods):
+            category_probabilities = [0.20, 0.15, 0.35, 0.30]
+
+        elif any(start <= order_date <= end for start, end in summer_periods):
+            category_probabilities = [0.20, 0.15, 0.40, 0.25]
+
+        else:
+            category_probabilities = [0.25, 0.25, 0.25, 0.25]
+
+        # Select a category
+        selected_category = rng.choice(
+            categories,
+            p=category_probabilities
+        )
+
+        # Select a product from the category
+        product_id = rng.choice(
+            category_product_ids[selected_category]
+        )
 
         sales_lines.append({
             "line_id": line_id,
             "order_id": order["order_id"],
-            "order_date": order["order_date"],
-            "product_id": rng.choice(products["product_id"]),
+            "order_date": order_date,
+            "product_id": product_id,
             "customer_id": order["customer_id"],
             "store_id": order["store_id"],
             "status": order["status"]
         })
 
         line_id += 1
+
 
 # Convert the list into a DataFrame
 sales = pd.DataFrame(sales_lines)
