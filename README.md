@@ -13,6 +13,7 @@ The project aims to generate, process, analyze, and visualize retail data using 
 - NumPy
 - PyArrow
 - DuckDB
+- openpyxl (Excel read/write)
 - Streamlit
 - Plotly
 - FastAPI
@@ -92,20 +93,28 @@ The resulting file is:
 
 ## 6. REST API
 
-The project uses FastAPI to provide store information through a REST API.
+The project uses FastAPI to serve store information (`stores.json`).
 
-Run the extraction script:
+Start the API alone:
 
 ```bash
-python scripts/extract_stores.py
+python api/serve_api.py
 ```
 
-The API provides the following endpoints:
+The API runs on `http://127.0.0.1:8000`. Stop it with `Ctrl+C`.
+
+Endpoints:
 
 - `/` — API home page
 - `/stores` — Retrieve store information
 - `/docs` — Interactive API documentation
 
+Run the extraction script (it starts the API, retrieves the stores with
+Requests, then prints the number of stores):
+
+```bash
+python scripts/extract_stores.py
+```
 
 ## 7. Dataset Information
 
