@@ -27,29 +27,38 @@ The project aims to generate, process, analyze, and visualize retail data using 
 ```text
 Retail_BI/
 │
-├── data/
-│   └── source/
-│       ├── clean/
-│       │   ├── products.xlsx
-│       │   ├── customers.sqlite
-│       │   ├── stores.json
-│       │   └── sales.csv
-│       │
-│       └── dirty/
-│           └── sales_dirty.csv
-│
-├── scripts/
-│   ├── generate_data.py
-│   ├── generate_dirty_data.py
-│   └── extract_stores.py
-│
 ├── api/
-│   └── serve_api.py
+│   └── serve_api.py            # Local REST API serving stores.json
+│
+├── data/
+│   ├── source/                 # Generated sources (not in Git)
+│   │   ├── clean/
+│   │   └── dirty/
+│   └── raw/                    # Immutable timestamped Parquet snapshots (not in Git)
 │
 ├── docs/
 │   ├── data_dictionary.md
-│   └── anomaly_manifest.md
+│   ├── anomaly_manifest.md
+│   └── extraction.md           # Extraction design and metadata
 │
+├── logs/                       # Structured run logs (not in Git)
+│
+├── scripts/
+│   ├── generate_data.py
+│   ├── extract_stores.py
+│   ├── generate_dirty_data.py
+│   ├── check_anomalies.py
+│   └── run_extract.py          # Runs the extraction step
+│
+├── src/
+│   └── retail_bi/
+│       ├── __init__.py
+│       ├── config.py           # Typed configuration (paths, HTTP, chunk size)
+│       ├── exceptions.py       # Custom exceptions
+│       ├── extract.py          # Extractors + raw snapshots
+│       └── utils.py            # Logging and timing decorator
+│
+├── tests/
 ├── requirements.txt
 ├── README.md
 └── .gitignore
@@ -109,14 +118,64 @@ Endpoints:
 - `/stores` — Retrieve store information
 - `/docs` — Interactive API documentation
 
-Run the extraction script (it starts the API, retrieves the stores with
+<!-- Run the extraction script (it starts the API, retrieves the stores with
 Requests, then prints the number of stores):
 
 ```bash
 python scripts/extract_stores.py
+``` -->
+
+## 7. ETL — Step A: Extraction
+The extraction step reads the four sources and saves an immutable raw
+snapshot in Parquet format.
+
+| Source | Format | Extractor |
+|---|---|---|
+| sales_dirty.csv | CSV | `CsvExtractor` |
+| products.xlsx | Excel | `ExcelExtractor` |
+| customers.sqlite | SQLite | `SqliteExtractor` |
+| stores | REST API (HTTP) | `HttpExtractor` |
+
+**Prerequisite:** the source data must exist (see section 5) and the API
+must be running.
+
+Run it with two terminals, from the project root:
+
+```bash
+# Terminal 1: start the API (keep it open)
+python api/serve_api.py
+
+# Terminal 2: run the extraction
+python scripts/run_extract.py
 ```
 
-## 7. Dataset Information
+Expected output:
+
+```text
+Run ID: <8 characters>
+Snapshot: ...\data\raw\<timestamp>_<run_id>
+  sales        50100 rows
+  products       100 rows
+  customers     1000 rows
+  stores           8 rows
+```
+
+Each run creates a **new** folder `data/raw/<YYYYMMDDTHHMMSSZ>_<run_id>/`
+containing:
+
+- `sales.parquet`, `products.parquet`, `customers.parquet`, `stores.parquet`
+- `metadata.json` (run ID, source name, extraction timestamp, row count)
+
+Snapshots are never overwritten. Logs are written to `logs/etl.log`.
+
+By default the extraction reads the **dirty** sales file. To read the clean
+file instead, change `sales_file` in `src/retail_bi/config.py`.
+
+If a source is missing, incompatible or unreachable, the run stops with a
+clear message (`EXTRACTION FAILED: [source] ...`) and no snapshot is written.
+See `docs/extraction.md` for details.
+
+## 8. Dataset Information
 
 The project uses the following main datasets:
 
@@ -130,7 +189,8 @@ The project uses the following main datasets:
 
 Sales transactions cover the period from January 1, 2025 to November 30, 2026.
 
-## 8. Documentation
+## 9. Documentation
 
 - `data_dictionary.md`: Description of datasets and their columns.
 - `anomaly_manifest.md`: Documentation of intentionally introduced data anomalies.
+- `extraction.md`: Design of the extraction step (interface, retries, snapshots, metadata).
