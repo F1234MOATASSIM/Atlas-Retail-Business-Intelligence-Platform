@@ -285,3 +285,18 @@ Sales transactions cover the period from January 1, 2025 to November 30, 2026.
 - `extraction.md`: Design of the extraction step (interface, retries, snapshots, metadata).
 - `transform.md`: Cleaning rules, quarantine policy, rounding policy and design decisions of the transform step.
 - `quality.md`: Quality policy, list of checks, quality report format and publication gate.
+
+
+## 12. Tests
+
+Run the automated tests from the project root:
+
+```bash
+python -m pytest -v
+```
+
+The tests use small hand-written fixtures (no real data file, no API needed).
+They cover: clean fixture and money values, duplicate and conflicting keys,
+invalid numbers and dates, unknown foreign keys, cancelled orders, order
+coherence, reconciliation, quality checks and the publication gate.
+See `docs/testing.md`.
