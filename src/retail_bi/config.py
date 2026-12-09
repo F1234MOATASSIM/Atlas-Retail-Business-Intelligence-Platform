@@ -44,3 +44,13 @@ class Config:
     # Output folders
     raw_dir: Path = BASE_DIR / "data" / "raw"
     logs_dir: Path = BASE_DIR / "logs"
+
+
+    # Transform -----------------------------------------------------------------
+    date_start: str = "2025-01-01"
+    date_end: str = "2026-11-30"
+    valid_statuses: tuple[str, ...] = ("completed", "cancelled")
+
+    # Output folders
+    processed_dir: Path = BASE_DIR / "data" / "processed"
+    rejected_dir: Path = BASE_DIR / "data" / "rejected"

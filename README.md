@@ -34,12 +34,15 @@ Retail_BI/
 │   ├── source/                 # Generated sources (not in Git)
 │   │   ├── clean/
 │   │   └── dirty/
-│   └── raw/                    # Immutable timestamped Parquet snapshots (not in Git)
+│   ├── raw/                    # Immutable timestamped Parquet snapshots (not in Git)
+│   ├── processed/              # Clean tables and accepted fact lines (not in Git)
+│   └── rejected/               # Quarantined rows with reject_reason (not in Git) 
 │
 ├── docs/
 │   ├── data_dictionary.md
 │   ├── anomaly_manifest.md
-│   └── extraction.md           # Extraction design and metadata
+│   ├── extraction.md           # Extraction design and metadata
+│   └── transform.md            # Cleaning, quarantine and financial rules
 │
 ├── logs/                       # Structured run logs (not in Git)
 │
@@ -48,7 +51,8 @@ Retail_BI/
 │   ├── extract_stores.py
 │   ├── generate_dirty_data.py
 │   ├── check_anomalies.py
-│   └── run_extract.py          # Runs the extraction step
+│   ├── run_extract.py          # Runs the extraction step
+│   └── run_transform.py        # Runs the transform step
 │
 ├── src/
 │   └── retail_bi/
@@ -56,6 +60,7 @@ Retail_BI/
 │       ├── config.py           # Typed configuration (paths, HTTP, chunk size)
 │       ├── exceptions.py       # Custom exceptions
 │       ├── extract.py          # Extractors + raw snapshots
+│       ├── transform.py            # Cleaning, quarantine, financials
 │       └── utils.py            # Logging and timing decorator
 │
 ├── tests/
@@ -175,7 +180,51 @@ If a source is missing, incompatible or unreachable, the run stops with a
 clear message (`EXTRACTION FAILED: [source] ...`) and no snapshot is written.
 See `docs/extraction.md` for details.
 
-## 8. Dataset Information
+## 8. ETL — Step B: Transform
+The transform step reads the **latest raw snapshot** (never the original
+source files), cleans it and computes the financial values.
+
+**Prerequisite:** run the extraction first (section 7).
+
+```bash
+python scripts/run_transform.py
+```
+
+What it does:
+
+- normalizes column names and identifiers, parses dates and numbers, strips
+  spaces and standardizes category labels;
+- removes exact duplicates;
+- quarantines invalid and conflicting records, each with a `reject_reason`;
+- validates dimension keys and detects orphan references before joining;
+- sets cancelled orders aside and reports them separately;
+- computes `net_revenue`, `cost` and `gross_profit` per line, in integer
+  centimes.
+
+Expected result with the dirty dataset (seed 42):
+
+| Category | Lines |
+|---|---:|
+| Raw lines | 50,100 |
+| Duplicates removed | 100 |
+| Cancelled (reported separately) | 4,955 |
+| Rejected (quarantined) | 471 |
+| Accepted | 44,574 |
+
+Rejections by reason: `invalid_date` 50, `invalid_quantity` 50,
+`invalid_discount` 50, `unknown_product_id` 50, `unknown_customer_id` 50,
+`unknown_store_id` 50, `order_conflicting_customer` 171.
+
+Outputs:
+
+- `data/processed/<snapshot>/`: `fact_lines.parquet`,
+  `cancelled_sales.parquet`, `products.parquet`, `customers.parquet`,
+  `stores.parquet`
+- `data/rejected/<snapshot>/rejected_sales.parquet`
+
+See `docs/transform.md` for the rules and design decisions.
+
+## 9. Dataset Information
 
 The project uses the following main datasets:
 
@@ -189,8 +238,9 @@ The project uses the following main datasets:
 
 Sales transactions cover the period from January 1, 2025 to November 30, 2026.
 
-## 9. Documentation
+## 10. Documentation
 
 - `data_dictionary.md`: Description of datasets and their columns.
 - `anomaly_manifest.md`: Documentation of intentionally introduced data anomalies.
 - `extraction.md`: Design of the extraction step (interface, retries, snapshots, metadata).
+- `transform.md`: Cleaning rules, quarantine policy, rounding policy and design decisions of the transform step.
