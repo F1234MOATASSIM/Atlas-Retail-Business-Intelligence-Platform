@@ -67,9 +67,13 @@ Retail_BI/
 │       └── validate.py             # Quality checks, report, publication gate
 │
 ├── tests/
-├── requirements.txt
+│   ├── conftest.py
+│   ├── test_transform.py
+│   └── test_validation.py       
+├── .gitignore
+├── pytest.ini
 ├── README.md
-└── .gitignore
+└── requirements.txt
 ```
 
 ## 4. Installation
