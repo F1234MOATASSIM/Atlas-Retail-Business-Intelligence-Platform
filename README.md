@@ -42,7 +42,8 @@ Retail_BI/
 │   ├── data_dictionary.md
 │   ├── anomaly_manifest.md
 │   ├── extraction.md           # Extraction design and metadata
-│   └── transform.md            # Cleaning, quarantine and financial rules
+│   ├── transform.md            # Cleaning, quarantine and financial rules
+│   └── quality.md              # Quality gate, policy and report
 │
 ├── logs/                       # Structured run logs (not in Git)
 │
@@ -52,7 +53,8 @@ Retail_BI/
 │   ├── generate_dirty_data.py
 │   ├── check_anomalies.py
 │   ├── run_extract.py          # Runs the extraction step
-│   └── run_transform.py        # Runs the transform step
+│   ├── run_transform.py        # Runs the transform step
+│   └── run_validate.py         # Runs the quality gate
 │
 ├── src/
 │   └── retail_bi/
@@ -61,7 +63,8 @@ Retail_BI/
 │       ├── exceptions.py       # Custom exceptions
 │       ├── extract.py          # Extractors + raw snapshots
 │       ├── transform.py            # Cleaning, quarantine, financials
-│       └── utils.py            # Logging and timing decorator
+│       ├── utils.py            # Logging and timing decorator
+│       └── validate.py             # Quality checks, report, publication gate
 │
 ├── tests/
 ├── requirements.txt
@@ -224,7 +227,44 @@ Outputs:
 
 See `docs/transform.md` for the rules and design decisions.
 
-## 9. Dataset Information
+
+## 9. ETL — Step C: Validate (quality gate)
+
+The validation step re-reads the files written by the transform step and
+checks them independently. It writes a machine-readable quality report and
+decides whether the warehouse may be published.
+
+**Prerequisite:** run the transform first (section 8).
+
+```bash
+python scripts/run_validate.py
+```
+
+Checks (33 in total), grouped by the rules of the specification:
+
+| Rule | Examples |
+|---|---|
+| Schema / completeness | required columns, explicit types, non-null keys |
+| Uniqueness / integrity | unique `line_id` and dimension IDs, all foreign keys resolve |
+| Business validity | quantity >= 1, valid date and discount, price and cost >= 0, one customer / date / store per order |
+| Reconciliation | raw = duplicates + cancelled + rejected + accepted |
+| Financial consistency | revenue − cost = gross profit, totals match an independent recomputation |
+| Quality policy | rejection rate below the configured threshold (5%) |
+
+Expected result with the dirty dataset (seed 42):
+
+```text
+33/33 checks passed
+QUALITY GATE: PASSED (warehouse publication allowed)
+```
+
+Output: `data/processed/<snapshot>/quality_report.json`
+(`"publishable": true` or `false`).
+
+If any check fails, `publishable` is `false`, the script exits with code 1
+and the warehouse publication is blocked. See `docs/quality.md`.
+
+## 10. Dataset Information
 
 The project uses the following main datasets:
 
@@ -238,9 +278,10 @@ The project uses the following main datasets:
 
 Sales transactions cover the period from January 1, 2025 to November 30, 2026.
 
-## 10. Documentation
+## 11. Documentation
 
 - `data_dictionary.md`: Description of datasets and their columns.
 - `anomaly_manifest.md`: Documentation of intentionally introduced data anomalies.
 - `extraction.md`: Design of the extraction step (interface, retries, snapshots, metadata).
 - `transform.md`: Cleaning rules, quarantine policy, rounding policy and design decisions of the transform step.
+- `quality.md`: Quality policy, list of checks, quality report format and publication gate.

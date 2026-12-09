@@ -54,3 +54,7 @@ class Config:
     # Output folders
     processed_dir: Path = BASE_DIR / "data" / "processed"
     rejected_dir: Path = BASE_DIR / "data" / "rejected"
+
+
+    # Quality policy
+    max_rejection_rate: float = 0.05   # stop if more than 5% of checked lines are rejected

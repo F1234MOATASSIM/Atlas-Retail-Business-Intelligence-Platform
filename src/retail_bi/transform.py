@@ -8,6 +8,7 @@ import pandas as pd
 from .config import Config
 from .exceptions import SourceNotFoundError, ValidationError
 from .utils import log_event, timed
+import json 
 
 KEY_COLUMNS = ["line_id", "order_id", "product_id", "customer_id", "store_id"]
 
@@ -275,4 +276,13 @@ def write_outputs(result: TransformResult, config: Config) -> None:
     result.customers.to_parquet(processed / "customers.parquet", index=False)
     result.stores.to_parquet(processed / "stores.parquet", index=False)
     result.rejected.to_parquet(rejected / "rejected_sales.parquet", index=False)
+
+    # partie 3
+    summary = {
+        "counts": result.counts,
+        "rejection_counts": result.rejection_counts,
+    }
+    (processed / "transform_summary.json").write_text(
+        json.dumps(summary, indent=2, default=int), encoding="utf-8"
+    )
 

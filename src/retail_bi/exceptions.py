@@ -22,3 +22,8 @@ class HttpExtractionError(ExtractionError):
 # exemple : Un prix est négatif / Une valeur obligatoire est vide / etc.
 class ValidationError(RetailBIError):
     """A data quality rule failed (will be used in part C)."""
+
+
+# pour validation 
+class QualityGateError(ValidationError):
+    """A critical quality check failed: warehouse publication is blocked."""
