@@ -48,6 +48,9 @@ reason. It is never dropped silently.
 | `unknown_customer_id` | customer not in customers | completed lines |
 | `unknown_store_id` | store not in stores | completed lines |
 | `order_conflicting_customer` | lines of one order have different customers | completed lines |
+| `order_conflicting_date` | lines of one order have different dates | all lines |
+| `order_conflicting_store` | lines of one order have different stores | all lines |
+| `order_conflicting_status` | lines of one order have different statuses | all lines |
 
 ## 5. Design decisions
 
@@ -57,8 +60,10 @@ reason. It is never dropped silently.
 2. **Order with different customers.** The whole order is quarantined
    (171 lines for 50 orders), because we cannot know which line is correct.
    The specification does not decide this case.
-3. **Order coherence is checked on `customer_id` only.** Missing dates and
-   invalid store IDs are handled line by line.
+3. **Order coherence** is checked on customer, date, store and status. The
+   whole order is quarantined if one attribute differs. Only lines without
+   another rejection reason are compared, so one invalid line (e.g. unknown
+   store) does not reject its healthy sibling lines.
 4. **Cancelled orders** are valid operational records. They are kept in
    `cancelled_sales.parquet`, not validated further and excluded from the
    fact lines.
@@ -67,6 +72,8 @@ reason. It is never dropped silently.
 6. **Dates** are valid between `date_start` and `date_end` (in `Config`).
 7. **Derived outputs** (`processed`, `rejected`) can be rewritten. Only the raw
    snapshots are immutable.
+8. **Cancelled lines** are identified after all rejection rules, so a line is
+   never both cancelled and rejected.
 
 ## 6. Financial calculation
 

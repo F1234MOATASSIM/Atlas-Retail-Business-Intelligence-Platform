@@ -1,7 +1,7 @@
 {
   "run_id": "aa3448a5",
   "snapshot": "20261208T230248Z_aa3448a5",
-  "generated_at": "2026-12-09T02:21:31.127226+00:00",
+  "generated_at": "2026-12-09T14:32:53.881513+00:00",
   "policy": {
     "stop_on_schema_error": true,
     "max_rejection_rate": 0.05,

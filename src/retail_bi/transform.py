@@ -162,7 +162,7 @@ def transform_sales(raw_sales: pd.DataFrame, products: pd.DataFrame,
 
     # 2b. Cancelled orders are valid operational records:
     #     set aside and reported separately (not validated further)
-    is_cancelled = (df["status"] == "cancelled") & reasons.isna()
+    # is_cancelled = (df["status"] == "cancelled") & reasons.isna()
 
     # 2c. Business validity rules (completed lines only)
     start, end = pd.Timestamp(config.date_start), pd.Timestamp(config.date_end)
@@ -177,13 +177,29 @@ def transform_sales(raw_sales: pd.DataFrame, products: pd.DataFrame,
     flag(~df["customer_id"].isin(customers["customer_id"]), "unknown_customer_id")
     flag(~df["store_id"].isin(stores["store_id"]), "unknown_store_id")
 
-    # 2e. Order coherence: all lines of an order must have the same customer.
+    # 2e. Order coherence: all lines of an order must share the same
+    #     customer, date, store and status (specification, section 02 / 03-C).
     #     The WHOLE order is quarantined (we cannot know which line is right).
-    known = df[is_completed & df["customer_id"].notna()]
-    customers_per_order = known.groupby("order_id")["customer_id"].nunique()
-    conflicting_orders = customers_per_order[customers_per_order > 1].index
-    flag(df["order_id"].isin(conflicting_orders), "order_conflicting_customer")
+    #     Only lines WITHOUT a reason yet are compared, so a line already
+    #     rejected (e.g. store 9) does not drag its healthy sibling lines.
+    for column, reason in [
+        ("customer_id", "order_conflicting_customer"),
+        ("order_date", "order_conflicting_date"),
+        ("store_id", "order_conflicting_store"),
+        ("status", "order_conflicting_status"),
+    ]:
+        candidates = df[reasons.isna()]
+        values_per_order = candidates.groupby("order_id")[column].nunique()
+        conflicting_orders = values_per_order[values_per_order > 1].index
+        flag(df["order_id"].isin(conflicting_orders), reason,
+             completed_only=False)
 
+    # 2f. Cancelled orders are valid operational records: set aside and
+    #     reported separately. Computed AFTER all rejection rules so that
+    #     rejected and cancelled lines never overlap.
+    is_cancelled = (df["status"] == "cancelled") & reasons.isna()
+
+    
     # 3. Split the rows
     rejected_mask = reasons.notna()
     accepted_mask = is_completed & ~rejected_mask
