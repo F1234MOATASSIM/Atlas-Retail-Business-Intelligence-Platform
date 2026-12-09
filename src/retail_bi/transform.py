@@ -162,7 +162,7 @@ def transform_sales(raw_sales: pd.DataFrame, products: pd.DataFrame,
 
     # 2b. Cancelled orders are valid operational records:
     #     set aside and reported separately (not validated further)
-    # is_cancelled = (df["status"] == "cancelled") & reasons.isna()
+    # is_cancelled = (df["status"] == "cancelled") & reasons.isna() 
 
     # 2c. Business validity rules (completed lines only)
     start, end = pd.Timestamp(config.date_start), pd.Timestamp(config.date_end)
@@ -199,7 +199,7 @@ def transform_sales(raw_sales: pd.DataFrame, products: pd.DataFrame,
     #     rejected and cancelled lines never overlap.
     is_cancelled = (df["status"] == "cancelled") & reasons.isna()
 
-    
+
     # 3. Split the rows
     rejected_mask = reasons.notna()
     accepted_mask = is_completed & ~rejected_mask
