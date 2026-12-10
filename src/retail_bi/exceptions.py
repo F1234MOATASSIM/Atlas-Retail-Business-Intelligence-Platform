@@ -27,3 +27,6 @@ class ValidationError(RetailBIError):
 # pour validation 
 class QualityGateError(ValidationError):
     """A critical quality check failed: warehouse publication is blocked."""
+# Rôle : signaler une erreur dans le Data Warehouse
+class WarehouseError(RetailBIError):
+    """The warehouse could not be built, verified or opened."""

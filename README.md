@@ -34,18 +34,22 @@ Retail_BI/
 │   ├── source/                 # Generated sources (not in Git)
 │   │   ├── clean/
 │   │   └── dirty/
-│   ├── raw/                    # Immutable timestamped Parquet snapshots (not in Git)
-│   ├── processed/              # Clean tables and accepted fact lines (not in Git)
-│   └── rejected/               # Quarantined rows with reject_reason (not in Git) 
+│   ├── raw/                    # Immutable timestamped Parquet snapshots
+│   ├── processed/              # Clean tables and accepted fact lines
+│   └── rejected/               # Quarantined rows with reject_reason
 │
 ├── docs/
 │   ├── data_dictionary.md
 │   ├── anomaly_manifest.md
 │   ├── extraction.md           # Extraction design and metadata
 │   ├── transform.md            # Cleaning, quarantine and financial rules
-│   └── quality.md              # Quality gate, policy and report
+│   ├── quality.md              # Quality gate, policy and report
+│   ├── warehouse.md            # DuckDB warehouse and star schema
+│   └── testing.md              # Automated tests and coverage
 │
 ├── logs/                       # Structured run logs (not in Git)
+│
+├── warehouse/                  # Versioned DuckDB databases (not in Git)
 │
 ├── scripts/
 │   ├── generate_data.py
@@ -54,22 +58,26 @@ Retail_BI/
 │   ├── check_anomalies.py
 │   ├── run_extract.py          # Runs the extraction step
 │   ├── run_transform.py        # Runs the transform step
-│   └── run_validate.py         # Runs the quality gate
+│   ├── run_validate.py         # Runs the quality gate
+│   └── run_load.py             # Runs the warehouse loading step
 │
 ├── src/
 │   └── retail_bi/
 │       ├── __init__.py
-│       ├── config.py           # Typed configuration (paths, HTTP, chunk size)
+│       ├── config.py           # Typed configuration
 │       ├── exceptions.py       # Custom exceptions
-│       ├── extract.py          # Extractors + raw snapshots
-│       ├── transform.py            # Cleaning, quarantine, financials
+│       ├── extract.py          # Extractors and raw snapshots
+│       ├── transform.py        # Cleaning, quarantine and financials
 │       ├── utils.py            # Logging and timing decorator
-│       └── validate.py             # Quality checks, report, publication gate
+│       ├── validate.py         # Quality checks and publication gate
+│       └── load.py             # DuckDB loading and safe publication
 │
 ├── tests/
 │   ├── conftest.py
 │   ├── test_transform.py
-│   └── test_validation.py       
+│   ├── test_validate.py
+│   └── test_load.py            # Warehouse automated tests
+│
 ├── .gitignore
 ├── pytest.ini
 ├── README.md
@@ -267,8 +275,50 @@ Output: `data/processed/<snapshot>/quality_report.json`
 
 If any check fails, `publishable` is `false`, the script exits with code 1
 and the warehouse publication is blocked. See `docs/quality.md`.
+## 10. ETL — Step D: Load (Data Warehouse)
 
-## 10. Dataset Information
+The loading step creates a DuckDB data warehouse using
+a star schema based on the validated processed snapshot.
+
+**Prerequisite:** the quality gate must pass (section 9).
+
+Run the loading step from the project root:
+
+```bash
+python scripts/run_load.py
+```
+
+The warehouse contains five tables:
+
+| Table | Description | Expected rows |
+|---|---|---:|
+| dim_date | Date dimension | 699 |
+| dim_product | Product dimension | 100 |
+| dim_customer | Customer dimension | 1000 |
+| dim_store | Store dimension | 8 |
+| fact_sales | Accepted sales lines | 44574 |
+
+The loading process ensures:
+
+- Primary and foreign key integrity.
+- Consistency of row counts and financial totals.
+- Idempotent full refresh without duplicate records.
+- Safe publication using versioned DuckDB databases.
+- Preservation of the previous warehouse if loading fails.
+- Read-only access for downstream analytics.
+
+Expected final output:
+
+```text
+WAREHOUSE PUBLICATION: SUCCESS
+```
+
+Generated database files are stored in `warehouse/`
+and excluded from Git.
+
+See `docs/warehouse.md` for the architecture,
+loading process and warehouse access instructions.
+## 11. Dataset Information
 
 The project uses the following main datasets:
 
@@ -282,16 +332,18 @@ The project uses the following main datasets:
 
 Sales transactions cover the period from January 1, 2025 to November 30, 2026.
 
-## 11. Documentation
+## 12. Documentation
 
 - `data_dictionary.md`: Description of datasets and their columns.
 - `anomaly_manifest.md`: Documentation of intentionally introduced data anomalies.
 - `extraction.md`: Design of the extraction step (interface, retries, snapshots, metadata).
 - `transform.md`: Cleaning rules, quarantine policy, rounding policy and design decisions of the transform step.
 - `quality.md`: Quality policy, list of checks, quality report format and publication gate.
+- `warehouse.md`: DuckDB warehouse architecture, star schema, loading process and safe publication.
+- `testing.md`: Automated tests, test coverage and verified policies.
 
 
-## 12. Tests
+## 13. Tests
 
 Run the automated tests from the project root:
 
@@ -304,3 +356,8 @@ They cover: clean fixture and money values, duplicate and conflicting keys,
 invalid numbers and dates, unknown foreign keys, cancelled orders, order
 coherence, reconciliation, quality checks and the publication gate.
 See `docs/testing.md`.
+Warehouse tests also cover idempotent loading, foreign key integrity,
+financial consistency, read-only access and preservation of the
+previous warehouse after a failed load.
+
+Latest test results: 39 passed, including 9 warehouse tests.

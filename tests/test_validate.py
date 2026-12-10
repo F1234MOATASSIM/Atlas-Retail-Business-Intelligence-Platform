@@ -1,7 +1,7 @@
 import json
 
 import pytest
-
+import pandas as pd
 from retail_bi.exceptions import QualityGateError, SourceNotFoundError
 from retail_bi.validate import ensure_publishable, run_checks
 
@@ -41,7 +41,7 @@ def test_clean_data_passes_every_check(clean_result, config):
 
 @pytest.mark.parametrize("name, tamper", [
     ("fact_line_id_unique",
-     lambda f: f._append(f.iloc[[0]], ignore_index=True)),
+     lambda f: pd.concat([f, f.iloc[[0]]], ignore_index=True)),
     ("line_revenue_minus_cost_equals_profit",
      lambda f: f.assign(gross_profit_cents=f["gross_profit_cents"] + 1)),
     ("fact_store_id_exists_in_stores",

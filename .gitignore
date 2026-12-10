@@ -20,3 +20,5 @@ Thumbs.db
 
 # Temporary files
 *.tmp
+# Generated Data Warehouse files
+/warehouse/

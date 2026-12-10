@@ -58,3 +58,5 @@ class Config:
 
     # Quality policy
     max_rejection_rate: float = 0.05   # stop if more than 5% of checked lines are rejected
+    # Data Warehouse configuration
+    warehouse_dir: Path = BASE_DIR / "warehouse"
