@@ -85,6 +85,10 @@ def test_load_warehouse(warehouse_config, prepared_snapshot):
     assert Decimal(result.totals_mad["cost"]) == Decimal("200.00")
     assert Decimal(result.totals_mad["gross_profit"]) == Decimal("70.00")
 
+    # le staging doit être vide après un chargement réussi
+    staging = warehouse_config.warehouse_dir / "staging"
+    assert list(staging.iterdir()) == []
+
 
 def fact_rows(config):
     with open_warehouse(config) as con:
@@ -198,3 +202,8 @@ def test_failed_database_is_removed(
     after = set(warehouse_config.warehouse_dir.glob("*.duckdb"))
 
     assert before == after
+
+
+    # le staging doit aussi être vide après un chargement échoué
+    staging = warehouse_config.warehouse_dir / "staging"
+    assert list(staging.iterdir()) == []
