@@ -86,12 +86,24 @@ def test_load_warehouse(warehouse_config, prepared_snapshot):
     assert Decimal(result.totals_mad["gross_profit"]) == Decimal("70.00")
 
 
+def fact_rows(config):
+    with open_warehouse(config) as con:
+        return con.execute(
+            "SELECT * FROM fact_sales ORDER BY line_id"
+        ).fetchall()
+
+
 def test_idempotence(warehouse_config, prepared_snapshot):
     first = load_warehouse(warehouse_config, prepared_snapshot)
+    rows_1 = fact_rows(warehouse_config)
+
     second = load_warehouse(warehouse_config, prepared_snapshot)
+    rows_2 = fact_rows(warehouse_config)
 
     assert first.row_counts == second.row_counts
     assert first.totals_mad == second.totals_mad
+    assert rows_1 == rows_2
+    assert len(rows_2) == 1
 
 
 def test_quality_gate(warehouse_config, prepared_snapshot):

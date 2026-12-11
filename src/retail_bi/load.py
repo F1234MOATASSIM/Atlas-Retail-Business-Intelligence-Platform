@@ -293,10 +293,15 @@ def load_warehouse(
     ).get("run_id", "")
     if not run_id:
         raise WarehouseError("Missing run_id in quality report")
-    database = config.warehouse_dir / f"retail_{uuid.uuid4().hex}.duckdb"
+    staging_dir = config.warehouse_dir / "staging"
+    staging_dir.mkdir(parents=True, exist_ok=True)
+
+    name = f"retail_{uuid.uuid4().hex}.duckdb"
+    staging = staging_dir / name
+    database = config.warehouse_dir / name
 
     try:
-        with closing(duckdb.connect(str(database))) as con:
+        with closing(duckdb.connect(str(staging))) as con:
             build_warehouse(con, tables, config)
             verify_warehouse(con)
             row_counts = get_row_counts(con)
@@ -304,8 +309,12 @@ def load_warehouse(
             totals = get_totals(con)
             verify_totals(totals, tables["fact"])
 
+        # The connection is closed before moving the file
+        os.replace(staging, database)
+
     except Exception:
-        database.unlink(missing_ok=True)
+        staging.unlink(missing_ok=True)
+        staging.with_name(name + ".wal").unlink(missing_ok=True)
         raise
 
     published_at = datetime.now(timezone.utc).isoformat()

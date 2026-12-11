@@ -82,33 +82,78 @@ The loading process performs the following operations:
 2. Read the quality report.
 3. Check whether publication is allowed.
 4. Read the processed Parquet files.
-5. Create a new DuckDB database.
+5. Create a new DuckDB database in `warehouse/staging/`.
 6. Build the dimension tables and fact table.
 7. Verify warehouse integrity.
 8. Compare row counts with the processed data.
 9. Verify financial totals.
-10. Publish the validated database.
+10. Close the write connection.
+11. Move the validated database to `warehouse/`.
+12. Publish the validated database by updating `current.json`.
 
-## 7. Safe Publication
+## 7. Safe Publication and Read / Write Coordination
 
-Each loading operation creates a new versioned DuckDB database
-with a unique filename.
+**Staging and publication**
 
-The publication pointer is updated only after successful
-warehouse construction and verification.
+- Every load builds a NEW database in `warehouse/staging/`.
+- The database is verified in staging (integrity, row counts,
+  financial totals).
+- Only after success is it moved to `warehouse/` and published
+  by updating the pointer `warehouse/current.json`.
+- On failure during construction or verification, the staging
+  file is deleted and the pointer is not touched:
+  the previous warehouse stays available.
 
-If validation or loading fails, the previously published
-warehouse remains available.
+**Versioned snapshots**
 
-The published database can be opened in read-only mode.
+- Each publication has a unique file name (`retail_<uuid>.duckdb`).
+- A published database is never modified or replaced.
+
+**Closing connections**
+
+- The write connection is closed (context manager `closing`)
+  before the file is moved out of staging.
+
+**Atomic pointer**
+
+- `current.json` is written to a temporary file and then replaced
+  with `os.replace`, so a reader sees either the old pointer
+  or the new one, never a half-written file.
+
+**Readers**
+
+- Readers use `open_warehouse()`: it reads the pointer and opens
+  the published database in read-only mode (`read_only=True`).
+- The connection is automatically closed afterwards.
+- A reader still using an old version is not disturbed.
+- It sees the new version at its next call to `open_warehouse()`.
+
+**Overlapping writes**
+
+- Each load builds its own uniquely named database file,
+  reducing the risk of conflicts between database files.
+- Concurrent publication must be prevented because loads
+  share the same `current.json` pointer.
+- Preventing overlapping runs will be handled by the
+  orchestration layer (Prefect, week 4).
 
 ## 8. Idempotence
 
 The warehouse uses a full refresh strategy.
 
-Loading the same processed snapshot multiple times produces
-the same row counts and financial totals without duplicating
-sales records.
+Loading the same processed snapshot multiple times produces:
+
+- Identical fact rows.
+- Identical row counts.
+- Identical financial totals.
+- No duplicate sales records.
+
+The automated idempotence test compares the complete contents
+of fact_sales after two successful loads using:
+
+```sql
+SELECT * FROM fact_sales ORDER BY line_id
+```
 
 The physical database filename changes between publications,
 but the analytical results remain identical.
@@ -153,8 +198,8 @@ Financial totals:
 The negative gross profit is mathematically consistent
 with the generated revenue and cost values.
 
-However, the realism of the synthetic pricing and cost
-generation should be reviewed by the team.
+However, the realism of the synthetic pricing, cost and
+discount generation should be reviewed by the team.
 
 ## 11. Access for Analytics and KPIs
 
@@ -187,20 +232,22 @@ The logs include:
 - Execution duration
 - Execution status
 
-Logs are written to logs/etl.log.
+Logs are written to `logs/etl.log`.
 
 ## 13. Automated Tests
 
 The warehouse tests cover:
 
-- Missing published warehouse
-- Successful warehouse creation
-- Idempotent loading
-- Quality gate enforcement
-- Read-only warehouse access
-- Invalid foreign keys
-- Invalid financial values
-- Preservation of the previous warehouse after failure
+- Missing published warehouse.
+- Successful warehouse creation.
+- Idempotent loading.
+- Comparison of complete fact rows after two successful loads.
+- Comparison of row counts and financial totals.
+- Quality gate enforcement.
+- Read-only warehouse access.
+- Invalid foreign keys.
+- Invalid financial values.
+- Preservation of the previous warehouse after failure.
 
 Run the warehouse tests:
 
@@ -214,8 +261,11 @@ Run the complete test suite:
 python -m pytest tests/ -v
 ```
 
-The latest complete test execution returned 39 passed tests
+The previous complete test execution returned 39 passed tests
 with no reported warnings.
+
+The complete test suite must be executed again after the
+staging and idempotence improvements.
 
 ## 14. Design Decisions
 
@@ -223,7 +273,13 @@ with no reported warnings.
 - Star schema for dimensional analysis.
 - Parquet files as validated input.
 - Full refresh instead of incremental loading.
+- Dedicated staging directory for database construction.
+- Warehouse verification before publication.
 - Versioned databases for safe publication.
+- Atomic publication pointer using `os.replace`.
+- Write connections closed before publication.
 - Read-only connections for downstream analytics.
 - Quality gate enforcement before publication.
+- Preservation of the previous warehouse on failure.
 - Generated warehouse files excluded from Git.
+- Prevention of overlapping runs delegated to orchestration.
