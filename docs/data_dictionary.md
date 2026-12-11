@@ -3,7 +3,8 @@
 ## 1. Introduction
 
 This document describes the structure, attributes, data types, keys and
-constraints of the four data sources used in the Retail BI project.
+constraints of the four data sources and the DuckDB Data Warehouse
+used in the Retail BI project.
 
 General conventions:
 
@@ -89,3 +90,75 @@ Source file: `stores.json` (JSON served by a local REST API) — 8 rows.
 | discount_rate | 0 to 1 |
 
 Any value outside these ranges is considered invalid (see `anomaly_manifest.md`).
+## 8. Warehouse (DuckDB Star Schema)
+
+The Data Warehouse contains one fact table and four dimension tables.
+
+Grain of `fact_sales`: one valid completed order line.
+
+Money is in MAD, stored as DECIMAL(18,2).
+
+| Table | Column | Type | Key / constraint |
+|---|---|---|---|
+| dim_date | date_id | INTEGER | **PK**, format YYYYMMDD |
+| dim_date | date | DATE | one row per day, 2025-01-01 to 2026-11-30 |
+| dim_date | year, quarter, month, day | SMALLINT / TINYINT | not null |
+| dim_date | weekday | TINYINT | ISO number, 1 = Monday ... 7 = Sunday |
+| dim_product | product_id | INTEGER | **PK** |
+| dim_product | product_name, category | VARCHAR | not null |
+| dim_product | unit_cost_mad | DECIMAL(18,2) | not null, >= 0 |
+| dim_customer | customer_id | INTEGER | **PK** |
+| dim_customer | customer_name, segment, city | VARCHAR | not null (city = residence) |
+| dim_store | store_id | INTEGER | **PK** |
+| dim_store | store_name, city, region | VARCHAR | not null (city = store location) |
+| fact_sales | line_id | BIGINT | **PK** |
+| fact_sales | order_id | BIGINT | not null |
+| fact_sales | date_id | INTEGER | **FK** -> dim_date.date_id |
+| fact_sales | product_id | INTEGER | **FK** -> dim_product.product_id |
+| fact_sales | customer_id | INTEGER | **FK** -> dim_customer.customer_id |
+| fact_sales | store_id | INTEGER | **FK** -> dim_store.store_id |
+| fact_sales | quantity | INTEGER | >= 1 |
+| fact_sales | unit_price_mad | DECIMAL(18,2) | >= 0 |
+| fact_sales | discount_rate | DECIMAL(5,4) | between 0 and 1 |
+| fact_sales | unit_cost_mad | DECIMAL(18,2) | unit cost used in the transaction |
+| fact_sales | net_revenue | DECIMAL(18,2) | quantity x unit price x (1 - discount), rounded per line |
+| fact_sales | cost | DECIMAL(18,2) | quantity x unit cost |
+| fact_sales | gross_profit | DECIMAL(18,2) | net_revenue - cost |
+
+### 8.1. Warehouse Relationships
+
+| Child table | Foreign key | Parent table | Relationship |
+|---|---|---|---|
+| fact_sales | date_id | dim_date.date_id | many-to-one |
+| fact_sales | product_id | dim_product.product_id | many-to-one |
+| fact_sales | customer_id | dim_customer.customer_id | many-to-one |
+| fact_sales | store_id | dim_store.store_id | many-to-one |
+
+Primary keys are declared in the DDL.
+
+Foreign keys are logical: integrity is enforced by validation
+(quality gate and `verify_warehouse`), as required by the
+specification.
+
+### 8.2. Business Rules
+
+- Only valid completed sales lines are stored in fact_sales.
+- Cancelled and rejected sales are excluded.
+- Each sales line has a unique line_id.
+- Every foreign key must reference an existing dimension record.
+- Quantity must be a positive integer.
+- Prices and costs must be non-negative.
+- Discount rates must be between 0 and 1.
+- Financial calculations use integer centimes during transformation.
+- Negative gross profit is allowed when a sale generates a loss.
+
+### 8.3. Financial Calculations
+
+- Net Revenue = Quantity x Unit Price x (1 - Discount Rate)
+- Cost = Quantity x Unit Cost
+- Gross Profit = Net Revenue - Cost
+
+Financial values are stored in MAD with two decimal places.
+
+For additional information about warehouse loading, validation,
+publication and read/write coordination, see `warehouse.md`.

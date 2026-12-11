@@ -109,7 +109,11 @@ def _prepare_sales(raw_sales: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]
     typed["status"] = typed["status"].str.lower()
     for col in KEY_COLUMNS + ["quantity"]:
         typed[col] = to_int(typed[col])
-    typed["order_date"] = pd.to_datetime(typed["order_date"], errors="coerce")
+    typed["order_date"] = pd.to_datetime(
+    typed["order_date"],
+    format="%Y-%m-%d",
+    errors="coerce",
+)
     typed["unit_price_mad"] = pd.to_numeric(typed["unit_price_mad"], errors="coerce")
     typed["discount_rate"] = pd.to_numeric(typed["discount_rate"], errors="coerce")
     return raw, typed
