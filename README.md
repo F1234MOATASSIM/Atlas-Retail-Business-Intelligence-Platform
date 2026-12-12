@@ -45,6 +45,7 @@ Retail_BI/
 │   ├── transform.md            # Cleaning, quarantine and financial rules
 │   ├── quality.md              # Quality gate, policy and report
 │   ├── warehouse.md            # DuckDB warehouse and star schema
+│   ├── kpis.md                 # KPI definitions and analytical operations
 │   └── testing.md              # Automated tests and coverage
 │
 ├── logs/                       # Structured run logs (not in Git)
@@ -70,12 +71,14 @@ Retail_BI/
 │       ├── transform.py        # Cleaning, quarantine and financials
 │       ├── utils.py            # Logging and timing decorator
 │       ├── validate.py         # Quality checks and publication gate
+│       ├── kpis.py             # KPI and OLAP functions
 │       └── load.py             # DuckDB loading and safe publication
 │
 ├── tests/
 │   ├── conftest.py
 │   ├── test_transform.py
 │   ├── test_validate.py
+│   ├── test_kpis.py
 │   └── test_load.py            # Warehouse automated tests
 │
 ├── .gitignore
@@ -318,7 +321,22 @@ and excluded from Git.
 
 See `docs/warehouse.md` for the architecture,
 loading process and warehouse access instructions.
-## 11. Dataset Information
+
+## 11. KPI module
+
+Reusable analytics layer (no Streamlit dependency), built on the published
+warehouse:
+
+```python
+from retail_bi.kpis import Filters, load_sales, apply_filters, compute_kpis
+
+df = apply_filters(load_sales(), Filters(store_cities=("Agadir",)))
+print(compute_kpis(df))
+```
+
+Tests: `python -m pytest tests/test_kpis.py -v`. See `docs/kpis.md`.
+
+## 12. Dataset Information
 
 The project uses the following main datasets:
 
@@ -332,7 +350,7 @@ The project uses the following main datasets:
 
 Sales transactions cover the period from January 1, 2025 to November 30, 2026.
 
-## 12. Documentation
+## 13. Documentation
 
 - `data_dictionary.md`: Description of datasets and their columns.
 - `anomaly_manifest.md`: Documentation of intentionally introduced data anomalies.
@@ -340,10 +358,11 @@ Sales transactions cover the period from January 1, 2025 to November 30, 2026.
 - `transform.md`: Cleaning rules, quarantine policy, rounding policy and design decisions of the transform step.
 - `quality.md`: Quality policy, list of checks, quality report format and publication gate.
 - `warehouse.md`: DuckDB warehouse architecture, star schema, loading process and safe publication.
-- `testing.md`: Automated tests, test coverage and verified policies.
+- `testing.md`: Automated tests, test coverage and verified policies
+- `kpis.md`: KPI definitions, analytical operations, partial periods and filter effects.
 
 
-## 13. Tests
+## 14. Tests
 
 Run the automated tests from the project root:
 

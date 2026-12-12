@@ -19,7 +19,9 @@ database is needed.
 | Unknown foreign key | `test_unknown_foreign_key_is_rejected`, `test_duplicated_dimension_key_is_a_critical_error` | done |
 | Cancellation | `test_cancelled_orders_are_not_counted_in_revenue_or_orders` | done |
 | Failed validation | `test_failed_validation_blocks_publication` (gate); preservation of the published warehouse (`test_load.py`) | done |
-| Multi-line order, empty / zero revenue, KPI filter | need the KPI module | later |
+| Multi-line order | `test_multi_line_order_and_repeat_rate` (`test_kpis.py`) | done |
+| Empty / zero revenue | `test_empty_gives_na`, `test_zero_revenue_gives_na` | done |
+| KPI filter | `test_filters`, `test_monthly_series` | done |
 | Idempotent reload | Idempotent warehouse loading (`test_load.py`) | done |
 
 ## Additional tests

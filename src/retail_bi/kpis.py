@@ -128,8 +128,16 @@ def monthly_series(df: pd.DataFrame, f: Filters,
     # On inclut le mois précédent pour calculer la croissance du premier mois
     previous = start.to_period("M") - 1
     extended = max(previous.start_time, first)
+    # a corriger 
+    # data = apply_filters(df, Filters(extended.date(), end.date(), f.store_cities,
+    #                                  f.categories, f.segments))
+    # months = pd.period_range(extended, end, freq="M")
     data = apply_filters(df, Filters(extended.date(), end.date(), f.store_cities,
                                      f.categories, f.segments))
+    # Keep the previous month COMPLETE (growth baseline); for the other
+    # months keep only the selected days, like the KPI cards
+    data = data[(data["date"].dt.to_period("M") == previous)
+                | (data["date"] >= start)]
     months = pd.period_range(extended, end, freq="M")
     sums = (data.groupby(data["date"].dt.to_period("M"))[["net_revenue", "gross_profit"]]
             .sum().reindex(months, fill_value=0))

@@ -52,9 +52,19 @@ def test_monthly_series(sales):
     assert list(s["net_revenue"]) == [300, 0, 700]
     assert s["revenue_growth_pct"].iloc[1] == pytest.approx(-100)
     assert pd.isna(s["revenue_growth_pct"].iloc[2])  # base nulle : N/A
+    # a corriger
+    # partial = monthly_series(sales, Filters(start=date(2025, 3, 15)), bounds)
+    # assert partial["is_partial"].iloc[0]
     partial = monthly_series(sales, Filters(start=date(2025, 3, 15)), bounds)
     assert partial["is_partial"].iloc[0]
+    assert partial["net_revenue"].iloc[0] == 400   # same as the KPI cards
 
 
 def test_pivot_total(sales):
     assert pivot_city_category(sales).loc["Total", "Total"] == 1000
+
+
+def test_zero_revenue_gives_na(sales):
+    zero = sales.assign(net_revenue=0.0, gross_profit=-sales["cost"])
+    k = compute_kpis(zero)
+    assert k["gross_margin_pct"] is None
