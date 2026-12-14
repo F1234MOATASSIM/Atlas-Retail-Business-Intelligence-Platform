@@ -3,7 +3,9 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 import streamlit as st
+import calendar
 
+from retail_bi.exceptions import RetailBIError
 from components import (
     Filters,
     apply_strict_selections,
@@ -49,6 +51,22 @@ def _init_state(
         st.session_state["filter_segments"] = list(segments)
 
 
+# ssss
+def _apply_year_month(min_d: date, max_d: date) -> None:
+    year = st.session_state.get("quick_year", "All")
+    month = st.session_state.get("quick_month", "All")
+    if year == "All":
+        start, end = min_d, max_d
+    elif month == "All":
+        start, end = date(year, 1, 1), date(year, 12, 31)
+    else:
+        start = date(year, month, 1)
+        end = date(year, month, calendar.monthrange(year, month)[1])
+    start, end = max(start, min_d), min(end, max_d)
+    if start > end:
+        start, end = min_d, max_d
+    st.session_state["filter_date_range"] = (start, end)
+
 def _reset_all(
     min_d: date,
     max_d: date,
@@ -60,6 +78,9 @@ def _reset_all(
     st.session_state["filter_store_cities"] = list(cities)
     st.session_state["filter_categories"] = list(categories)
     st.session_state["filter_segments"] = list(segments)
+    # ssss
+    st.session_state["quick_year"] = "All"
+    st.session_state["quick_month"] = "All"
 
 
 def _clear_selections() -> None:
@@ -81,6 +102,15 @@ try:
 
     with st.sidebar:
         st.header("Global Filters")
+
+
+        # ssss   
+        years = list(range(min_date.year, max_date.year + 1))
+        st.selectbox("Year", ["All"] + years, key="quick_year",
+                     on_change=_apply_year_month, args=(min_date, max_date))
+        st.selectbox("Month", ["All"] + list(range(1, 13)), key="quick_month",
+                     format_func=lambda m: m if m == "All" else calendar.month_name[m],
+                     on_change=_apply_year_month, args=(min_date, max_date))
 
         date_val = st.date_input(
             "Order Date Range",
@@ -164,7 +194,7 @@ try:
     st.session_state["sel_cats"] = sel_cats
     st.session_state["sel_segs"] = sel_segs
 
-except Exception as exc:
+except (FileNotFoundError, RetailBIError, OSError, ValueError) as exc:
     st.error(f"Unable to load dashboard data: {exc}")
     st.stop()
 

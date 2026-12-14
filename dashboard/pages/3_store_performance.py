@@ -8,6 +8,7 @@ from components import (
     format_pct,
     render_empty_state,
     render_page_header,
+    money_columns,
 )
 from retail_bi.kpis import group_metrics, pivot_city_category
 
@@ -88,7 +89,7 @@ store_df = group_metrics(store_src, ["store_id", "store_name", "store_city", "re
 store_df["margin_fmt"] = store_df["gross_margin_pct"].apply(format_pct)
 
 st.dataframe(
-    store_df[["store_id", "store_name", "store_city", "region", "order_count", "units_sold", "net_revenue", "cost", "gross_profit", "margin_fmt"]].rename(
+        money_columns(store_df, ["net_revenue", "cost", "gross_profit"])[["store_id", "store_name", "store_city", "region", "order_count", "units_sold", "net_revenue", "cost", "gross_profit", "margin_fmt"]].rename(
         columns={
             "store_id": "Store ID",
             "store_name": "Store",

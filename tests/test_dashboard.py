@@ -101,3 +101,6 @@ def test_build_previous_period_filters():
     at_start = Filters(start=date(2025, 1, 1), end=date(2025, 1, 10))
     none_prev, _ = build_previous_period_filters(at_start, bounds)
     assert none_prev is None
+    # ss
+    partial_prev = Filters(start=date(2025, 1, 5), end=date(2025, 2, 4))
+    assert build_previous_period_filters(partial_prev, bounds)[0] is None

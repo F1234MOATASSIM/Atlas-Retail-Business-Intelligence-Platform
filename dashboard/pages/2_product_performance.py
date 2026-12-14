@@ -10,6 +10,7 @@ from components import (
     format_pct,
     render_empty_state,
     render_page_header,
+    money_columns,
 )
 from retail_bi.kpis import group_metrics, low_margin_products, rank
 
@@ -110,7 +111,7 @@ if low_df.empty:
 else:
     low_df["margin_fmt"] = low_df["gross_margin_pct"].apply(format_pct)
     st.dataframe(
-        low_df[["product_id", "product_name", "category", "units_sold", "net_revenue", "gross_profit", "margin_fmt"]].rename(
+        money_columns(low_df, ["net_revenue", "gross_profit"])[["product_id", "product_name", "category", "units_sold", "net_revenue", "gross_profit", "margin_fmt"]].rename(
             columns={
                 "product_id": "Product ID",
                 "product_name": "Product",

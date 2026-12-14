@@ -105,7 +105,8 @@ mask_pii = col_p.checkbox("Mask customer personal details", value=True)
 
 view_df = df.copy()
 if mask_pii:
-    for pii_col in ("customer_name", "customer_id"):
+    # for pii_col in ("customer_name", "customer_id"):
+    for pii_col in ("customer_name",):
         if pii_col in view_df.columns:
             view_df = view_df.drop(columns=[pii_col])
 

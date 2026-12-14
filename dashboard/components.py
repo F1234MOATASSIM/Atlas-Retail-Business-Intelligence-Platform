@@ -96,6 +96,14 @@ def get_quality_metadata(snapshot: str, config: Config | None = None) -> dict:
     }
 
 
+# sss
+def money_columns(df: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    """Display copy with MAD-formatted text (never use it for the CSV export)."""
+    out = df.copy()
+    for c in cols:
+        out[c] = out[c].apply(format_mad)
+    return out
+
 @st.cache_data(show_spinner="Loading warehouse snapshot...")
 def get_cached_sales_and_bounds(
     cache_key: str,
@@ -163,14 +171,13 @@ def build_previous_period_filters(
     prev_end = cur_start - timedelta(days=1)
     prev_start = prev_end - timedelta(days=span_days - 1)
 
-    if prev_end < first_date:
+    if prev_start < first_date:
         return None, "Outside dataset period"
 
-    clamped_start = max(prev_start, first_date)
-    label = f"{clamped_start.isoformat()} to {prev_end.isoformat()}"
+    label = f"{prev_start.isoformat()} to {prev_end.isoformat()}"
     return (
         Filters(
-            start=clamped_start,
+            start=prev_start,
             end=prev_end,
             store_cities=f.store_cities,
             categories=f.categories,
@@ -219,7 +226,7 @@ def render_empty_state(
             "No option is currently selected for: **"
             + ", ".join(missing_filters)
             + "**. Select at least one option in every filter in the sidebar—or click "
-            "**Select All** / **Reset Filters**—to display dashboard data."
+            "**Reset Filters**—to display dashboard data."
         )
     else:
         st.warning(

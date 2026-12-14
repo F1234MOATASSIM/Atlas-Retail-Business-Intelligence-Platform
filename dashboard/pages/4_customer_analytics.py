@@ -13,6 +13,7 @@ from components import (
     format_pct,
     render_empty_state,
     render_page_header,
+    money_columns,
 )
 from retail_bi.kpis import rank
 
@@ -104,7 +105,7 @@ seg_disp = seg_df.copy()
 seg_disp["repeat_fmt"] = seg_disp["repeat_purchase_rate_pct"].apply(format_pct)
 seg_disp["aov_fmt"] = seg_disp["average_order_value"].apply(format_mad)
 st.dataframe(
-    seg_disp[["segment", "active_customers", "order_count", "repeat_fmt", "aov_fmt", "net_revenue", "gross_profit"]].rename(
+        money_columns(seg_disp, ["net_revenue", "gross_profit"])[["segment", "active_customers", "order_count", "repeat_fmt", "aov_fmt", "net_revenue", "gross_profit"]].rename(
         columns={
             "segment": "Segment",
             "active_customers": "Active Customers",
@@ -122,7 +123,7 @@ st.dataframe(
 st.subheader("Top 15 Customers by Net Revenue")
 top_cust = rank(df, ["customer_id", "customer_name", "segment", "customer_city"], metric="net_revenue", n=15)
 st.dataframe(
-    top_cust[["customer_id", "customer_name", "segment", "customer_city", "order_count", "units_sold", "net_revenue", "gross_profit"]].rename(
+        money_columns(top_cust, ["net_revenue", "gross_profit"])[["customer_id", "customer_name", "segment", "customer_city", "order_count", "units_sold", "net_revenue", "gross_profit"]].rename(
         columns={
             "customer_id": "Customer ID",
             "customer_name": "Customer Name",
