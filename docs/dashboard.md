@@ -6,12 +6,12 @@ The dashboard provides an interactive Streamlit and Plotly interface for Atlas R
 
 Presentation logic lives strictly inside `dashboard/`:
 - `dashboard/app.py`: Configures page navigation across five pages, initializes and persists sidebar filter state in `st.session_state`, provides **Reset Filters** and **Clear All** actions, and computes the single filtered dataset used across pages.
-- `dashboard/components.py`: Provides formatting helpers (`MAD`, `%`, integers, and `N/A`), snapshot-aware caching helpers, prior-period comparison filter construction, strict selection gating, empty-state rendering, page freshness headers, and metric definitions[cite: 11, 15, 21, 22].
+- `dashboard/components.py`: Provides formatting helpers (`MAD`, `%`, integers, and `N/A`), snapshot-aware caching helpers, prior-period comparison filter construction, strict selection gating, empty-state rendering, page freshness headers, and metric definitions.
 - `dashboard/pages/1_executive_overview.py`: Displays core KPI cards with prior-period comparison deltas, a continuous monthly revenue and gross profit chart (marking partial periods), and a monthly/quarterly/yearly roll-up table.
-- `dashboard/pages/2_product_performance.py`: Displays net revenue and gross profit by category (`Electronics`, `Furniture`, `Clothing`, `Accessories`), top 10 products, a quantity-sold vs. gross-margin scatter plot, high-volume/low-margin products, and a category-to-product drill-down[cite: 1, 11, 22].
-- `dashboard/pages/3_store_performance.py`: Compares branch performance by **Store City** (`store_city`, branch location) vs. **Customer City** (`customer_city`, residence), renders a **Store City × Category** revenue pivot matrix and heatmap, and provides region-to-store drill-down[cite: 1, 11, 22].
+- `dashboard/pages/2_product_performance.py`: Displays net revenue and gross profit by category (`Electronics`, `Furniture`, `Clothing`, `Accessories`), top 10 products, a quantity-sold vs. gross-margin scatter plot, high-volume/low-margin products, and a category-to-product drill-down.
+- `dashboard/pages/3_store_performance.py`: Compares branch performance by **Store City** (`store_city`, branch location) vs. **Customer City** (`customer_city`, residence), renders a **Store City × Category** revenue pivot matrix and heatmap, and provides region-to-store drill-down.
 - `dashboard/pages/4_customer_analytics.py`: Shows active customers, repeat purchase rate, segment breakdown (`Standard`, `Fidele`, `Premium`), customer residence city revenue, and top customers by net revenue.
-- `dashboard/pages/5_data_quality_detail.py`: Displays ETL snapshot freshness and reconciliation counts (`raw`, `duplicates_removed`, `cancelled`, `rejected`, `accepted`), rejection reason counts, quarantined records, and a searchable filtered transaction table with CSV export[cite: 7, 22].
+- `dashboard/pages/5_data_quality_detail.py`: Displays ETL snapshot freshness and reconciliation counts (`raw`, `duplicates_removed`, `cancelled`, `rejected`, `accepted`), rejection reason counts, quarantined records, and a searchable filtered transaction table with CSV export.
 
 ## 2. Filtering, Empty States, and Metric Rules
 
