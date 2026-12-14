@@ -380,3 +380,18 @@ financial consistency, read-only access and preservation of the
 previous warehouse after a failed load.
 
 Latest test results: 39 passed, including 9 warehouse tests.
+
+
+## 12. Dashboard (Streamlit + Plotly)
+
+Prerequisite: the warehouse is published (section 10).
+
+```bash
+streamlit run dashboard/app.py
+```
+
+Five pages: Executive overview, Product performance, Store performance,
+Customer analytics, Data quality & detail. Global filters (period, store
+city, category, segment) apply to every card, chart and table. All KPIs come
+from `retail_bi.kpis`. The data is cached and refreshes when a new warehouse
+is published. Tests: `python -m pytest tests/test_dashboard.py -v`.
