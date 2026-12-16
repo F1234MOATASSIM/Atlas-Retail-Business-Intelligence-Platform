@@ -12,6 +12,8 @@ from components import (
     get_cached_sales_and_bounds,
     get_warehouse_pointer,
     render_metric_definitions,
+    inject_dashboard_styles,
+    render_sidebar_brand,
 )
 
 st.set_page_config(
@@ -21,17 +23,48 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+inject_dashboard_styles()
+
 PAGES_DIR = Path(__file__).parent / "pages"
 
 pages = [
-    st.Page(str(PAGES_DIR / "1_executive_overview.py"), title="1. Executive Overview", default=True),
-    st.Page(str(PAGES_DIR / "2_product_performance.py"), title="2. Product Performance"),
-    st.Page(str(PAGES_DIR / "3_store_performance.py"), title="3. Store Performance"),
-    st.Page(str(PAGES_DIR / "4_customer_analytics.py"), title="4. Customer Analytics"),
-    st.Page(str(PAGES_DIR / "5_data_quality_detail.py"), title="5. Data Quality & Detail"),
+    st.Page(
+        str(PAGES_DIR / "1_executive_overview.py"),
+        title="Executive Overview",
+        icon=":material/home:",
+        default=True,
+    ),
+    st.Page(
+        str(PAGES_DIR / "2_product_performance.py"),
+        title="Product Performance",
+        icon=":material/inventory_2:",
+    ),
+    st.Page(
+        str(PAGES_DIR / "3_store_performance.py"),
+        title="Store Performance",
+        icon=":material/storefront:",
+    ),
+    st.Page(
+        str(PAGES_DIR / "4_customer_analytics.py"),
+        title="Customer Analytics",
+        icon=":material/groups:",
+    ),
+    st.Page(
+        str(PAGES_DIR / "5_data_quality_detail.py"),
+        title="Data Quality & Detail",
+        icon=":material/verified_user:",
+    ),
 ]
 
-nav = st.navigation(pages)
+# Hide Streamlit's automatic navigation so the Atlas brand can sit above
+# a custom, unnumbered navigation menu in the sidebar.
+nav = st.navigation(pages, position="hidden")
+
+with st.sidebar:
+    render_sidebar_brand()
+    for page in pages:
+        st.page_link(page, label=page.title, icon=page.icon)
+    st.divider()
 
 
 def _init_state(
@@ -51,7 +84,6 @@ def _init_state(
         st.session_state["filter_segments"] = list(segments)
 
 
-# ssss
 def _apply_year_month(min_d: date, max_d: date) -> None:
     year = st.session_state.get("quick_year", "All")
     month = st.session_state.get("quick_month", "All")
@@ -78,7 +110,6 @@ def _reset_all(
     st.session_state["filter_store_cities"] = list(cities)
     st.session_state["filter_categories"] = list(categories)
     st.session_state["filter_segments"] = list(segments)
-    # ssss
     st.session_state["quick_year"] = "All"
     st.session_state["quick_month"] = "All"
 
@@ -101,22 +132,29 @@ try:
     _init_state(min_date, max_date, city_opts, cat_opts, seg_opts)
 
     with st.sidebar:
-        st.header("Global Filters")
+        st.markdown("<div class='atlas-eyebrow' style='color:#72D2D3;margin:4px 0 10px 0;'>Explore your business</div>", unsafe_allow_html=True)
+        st.markdown("### :material/filter_alt: Global Filters")
 
-
-        # ssss   
         years = list(range(min_date.year, max_date.year + 1))
+
+        st.markdown(":material/calendar_today: **Year**")
         st.selectbox("Year", ["All"] + years, key="quick_year",
-                     on_change=_apply_year_month, args=(min_date, max_date))
+                     on_change=_apply_year_month, args=(min_date, max_date),
+                     label_visibility="collapsed")
+
+        st.markdown(":material/calendar_month: **Month**")
         st.selectbox("Month", ["All"] + list(range(1, 13)), key="quick_month",
                      format_func=lambda m: m if m == "All" else calendar.month_name[m],
-                     on_change=_apply_year_month, args=(min_date, max_date))
+                     on_change=_apply_year_month, args=(min_date, max_date),
+                     label_visibility="collapsed")
 
+        st.markdown(":material/date_range: **Order Date Range**")
         date_val = st.date_input(
             "Order Date Range",
             min_value=min_date,
             max_value=max_date,
             key="filter_date_range",
+            label_visibility="collapsed",
         )
         if isinstance(date_val, tuple) and len(date_val) == 2:
             d_start, d_end = date_val
@@ -128,20 +166,28 @@ try:
         if d_start > d_end:
             d_start, d_end = d_end, d_start
 
+        st.markdown(":material/storefront: **Store City (Branch)**")
         st.multiselect(
             "Store City (Branch)",
             options=city_opts,
             key="filter_store_cities",
+            label_visibility="collapsed",
         )
+
+        st.markdown(":material/category: **Product Category**")
         st.multiselect(
             "Product Category",
             options=cat_opts,
             key="filter_categories",
+            label_visibility="collapsed",
         )
+
+        st.markdown(":material/groups: **Customer Segment**")
         st.multiselect(
             "Customer Segment",
             options=seg_opts,
             key="filter_segments",
+            label_visibility="collapsed",
         )
 
         col_r, col_c = st.columns(2)

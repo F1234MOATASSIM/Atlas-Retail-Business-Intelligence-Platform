@@ -12,6 +12,7 @@ from components import (
     get_quality_metadata,
     render_empty_state,
     render_page_header,
+    render_section_heading,
 )
 
 pointer = st.session_state["pointer"]
@@ -46,7 +47,7 @@ counts = quality.get("counts", qmeta["summary"].get("counts", {}))
 rejection_counts = quality.get("rejection_counts", qmeta["summary"].get("rejection_counts", {}))
 rejected_df, _ = get_cached_quality_tables(snapshot)
 
-st.subheader("ETL Run & Reconciliation Summary")
+render_section_heading("ETL Run & Reconciliation Summary", "reconciliation")
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Raw Lines", format_int(counts.get("raw")))
 c2.metric("Duplicates Removed", format_int(counts.get("duplicates_removed")))
@@ -66,7 +67,7 @@ m2.metric("Rejection Rate", format_pct(rej_rate), delta=f"Limit: {max_rate_pct:.
 m3.metric("Publishable", "Yes" if quality.get("publishable") else "No")
 
 if rejection_counts:
-    st.subheader("Rejected Lines by Reason")
+    render_section_heading("Rejected Lines by Reason", "rejected")
     rej_summary = (
         pd.DataFrame([{"reject_reason": k, "count": v} for k, v in rejection_counts.items()])
         .sort_values("count", ascending=False)
@@ -80,7 +81,8 @@ if rejection_counts:
     )
     st.plotly_chart(fig_rej, use_container_width=True)
 
-with st.expander(f"Quarantined / Rejected Records ({len(rejected_df):,} rows)"):
+render_section_heading("Quarantined / Rejected Records", "rejected")
+with st.expander(f"View quarantined records ({len(rejected_df):,} rows)"):
     if rejected_df.empty:
         st.info("No rejected records in this snapshot.")
     else:
@@ -91,7 +93,7 @@ with st.expander(f"Quarantined / Rejected Records ({len(rejected_df):,} rows)"):
         redacted_cols = [c for c in view_rej.columns if c.lower() not in {"customer_id", "customer_name"}]
         st.dataframe(view_rej[redacted_cols].head(500), use_container_width=True, hide_index=True)
 
-st.subheader("Searchable Filtered Transactions & CSV Export")
+render_section_heading("Searchable Filtered Transactions & CSV Export", "transactions")
 if df.empty:
     render_empty_state(True, [])
     st.stop()

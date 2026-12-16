@@ -13,8 +13,10 @@ from components import (
     format_pct,
     render_empty_state,
     render_page_header,
+    render_section_heading,
     money_columns,
 )
+
 from retail_bi.kpis import rank
 
 pointer = st.session_state["pointer"]
@@ -68,7 +70,7 @@ seg_df = pd.DataFrame(seg_rows).sort_values("net_revenue", ascending=False)
 
 col_l, col_r = st.columns(2)
 with col_l:
-    st.subheader("Net Revenue by Customer Segment")
+    render_section_heading("Net Revenue by Customer Segment", "customers")
     fig_seg = px.bar(
         seg_df,
         x="segment",
@@ -81,7 +83,7 @@ with col_l:
     st.plotly_chart(fig_seg, use_container_width=True)
 
 with col_r:
-    st.subheader("Net Revenue by Customer Residence City")
+    render_section_heading("Net Revenue by Customer Residence City", "customer_city")
     res_df = (
         df.groupby("customer_city", as_index=False)
         .agg(
@@ -100,7 +102,7 @@ with col_r:
     )
     st.plotly_chart(fig_res, use_container_width=True)
 
-st.subheader("Segment Summary")
+render_section_heading("Segment Summary", "segments")
 seg_disp = seg_df.copy()
 seg_disp["repeat_fmt"] = seg_disp["repeat_purchase_rate_pct"].apply(format_pct)
 seg_disp["aov_fmt"] = seg_disp["average_order_value"].apply(format_mad)
@@ -120,7 +122,7 @@ st.dataframe(
     hide_index=True,
 )
 
-st.subheader("Top 15 Customers by Net Revenue")
+render_section_heading("Top 15 Customers by Net Revenue", "top_customers")
 top_cust = rank(df, ["customer_id", "customer_name", "segment", "customer_city"], metric="net_revenue", n=15)
 st.dataframe(
         money_columns(top_cust, ["net_revenue", "gross_profit"])[["customer_id", "customer_name", "segment", "customer_city", "order_count", "units_sold", "net_revenue", "gross_profit"]].rename(
