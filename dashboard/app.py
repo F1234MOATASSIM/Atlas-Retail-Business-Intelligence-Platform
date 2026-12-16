@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+import calendar
+import sys
 from datetime import date
 from pathlib import Path
-import streamlit as st
-import calendar
 
-from retail_bi.exceptions import RetailBIError
-from components import (
+import streamlit as st
+
+# Make "src/" importable BEFORE importing retail_bi
+ROOT_DIR = Path(__file__).resolve().parents[1]
+SRC_DIR = ROOT_DIR / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from retail_bi.exceptions import RetailBIError  # noqa: E402
+from components import (  # noqa: E402
     Filters,
     apply_strict_selections,
     get_cached_sales_and_bounds,
