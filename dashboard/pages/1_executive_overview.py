@@ -85,7 +85,7 @@ def _delta_int(cur: int, prev: int | None) -> str | None:
     return f"{'+' if diff >= 0 else ''}{diff:,} vs prior"
 
 
-# Primary KPIs: same calculations and values as the original dashboard.
+
 render_section_heading("Business Performance", "business", eyebrow=True)
 kpi_cols = st.columns(5, gap="small")
 kpi_specs = [
@@ -99,7 +99,7 @@ for col, (label, value, delta, tone, icon) in zip(kpi_cols, kpi_specs):
     with col:
         render_kpi_card(label, value, delta, tone, icon)
 
-# Secondary KPIs: retained from the original dashboard.
+
 secondary_cols = st.columns(4, gap="small")
 secondary_specs = [
     ("Avg. Order Value", format_mad(kpis["average_order_value"]), None, "navy", "aov"),
