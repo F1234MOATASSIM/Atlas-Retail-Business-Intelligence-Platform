@@ -8,8 +8,10 @@ from components import (
     format_pct,
     render_empty_state,
     render_page_header,
+    render_section_heading,
     money_columns,
 )
+
 from retail_bi.kpis import group_metrics, pivot_city_category
 
 pointer = st.session_state["pointer"]
@@ -41,7 +43,7 @@ city_df = group_metrics(df, ["region", "store_city"]).sort_values("net_revenue",
 
 c1, c2 = st.columns(2)
 with c1:
-    st.subheader("Net Revenue by Store City")
+    render_section_heading("Net Revenue by Store City", "city")
     fig_city = px.bar(
         city_df,
         x="store_city",
@@ -52,7 +54,7 @@ with c1:
     st.plotly_chart(fig_city, use_container_width=True)
 
 with c2:
-    st.subheader("Gross Margin (%) by Store City")
+    render_section_heading("Gross Margin (%) by Store City", "margin")
     fig_margin = px.bar(
         city_df.dropna(subset=["gross_margin_pct"]),
         x="store_city",
@@ -62,7 +64,7 @@ with c2:
     )
     st.plotly_chart(fig_margin, use_container_width=True)
 
-st.subheader("Store City × Category Revenue Pivot Matrix & Heatmap (MAD)")
+render_section_heading("Store City × Category Revenue Pivot Matrix & Heatmap (MAD)", "heatmap")
 pivot_df = pivot_city_category(df)
 if not pivot_df.empty:
     st.dataframe(pivot_df.style.format("{:,.2f}"), use_container_width=True)
@@ -78,7 +80,7 @@ if not pivot_df.empty:
         )
         st.plotly_chart(fig_heat, use_container_width=True)
 
-st.subheader("Region-to-Store Comparison")
+render_section_heading("Region-to-Store Comparison", "region")
 region_opts = ["All Selected Regions"] + sorted(df["region"].dropna().unique().tolist())
 chosen_region = st.selectbox("Select region", region_opts)
 store_src = df if chosen_region == "All Selected Regions" else df[df["region"] == chosen_region]

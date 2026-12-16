@@ -10,8 +10,10 @@ from components import (
     format_pct,
     render_empty_state,
     render_page_header,
+    render_section_heading,
     money_columns,
 )
+
 from retail_bi.kpis import group_metrics, low_margin_products, rank
 
 pointer = st.session_state["pointer"]
@@ -43,7 +45,7 @@ cat_df = group_metrics(df, ["category"]).sort_values("net_revenue", ascending=Fa
 
 c1, c2 = st.columns(2)
 with c1:
-    st.subheader("Net Revenue by Category")
+    render_section_heading("Net Revenue by Category", "revenue")
     fig_rev = px.bar(
         cat_df,
         x="category",
@@ -56,7 +58,7 @@ with c1:
     st.plotly_chart(fig_rev, use_container_width=True)
 
 with c2:
-    st.subheader("Gross Profit by Category")
+    render_section_heading("Gross Profit by Category", "profit")
     fig_gp = px.bar(
         cat_df,
         x="category",
@@ -68,7 +70,7 @@ with c2:
     fig_gp.update_layout(showlegend=False)
     st.plotly_chart(fig_gp, use_container_width=True)
 
-st.subheader("Top 10 Products by Net Revenue")
+render_section_heading("Top 10 Products by Net Revenue", "trophy")
 top10 = rank(df, ["product_id", "product_name", "category"], metric="net_revenue", n=10)
 fig_top10 = go.Figure(
     go.Bar(
@@ -83,7 +85,7 @@ fig_top10 = go.Figure(
 fig_top10.update_layout(xaxis_title="Net Revenue (MAD)", yaxis_title="Product")
 st.plotly_chart(fig_top10, use_container_width=True)
 
-st.subheader("Quantity Sold vs. Gross Margin (%)")
+render_section_heading("Quantity Sold vs. Gross Margin (%)", "margin")
 prod_metrics = group_metrics(df, ["product_id", "product_name", "category"])
 scatter_df = prod_metrics.dropna(subset=["gross_margin_pct"])
 
@@ -104,7 +106,7 @@ fig_scatter = px.scatter(
 fig_scatter.add_hline(y=0, line_dash="dash", line_color="red", annotation_text="0% Margin")
 st.plotly_chart(fig_scatter, use_container_width=True)
 
-st.subheader("High-Volume, Low-Margin Products")
+render_section_heading("High-Volume, Low-Margin Products", "low_margin")
 low_df = low_margin_products(df).copy()
 if low_df.empty:
     st.info("No products match the high-volume / low-margin criteria under current filters.")
@@ -126,7 +128,7 @@ else:
         hide_index=True,
     )
 
-st.subheader("Category-to-Product Drill-Down")
+render_section_heading("Category-to-Product Drill-Down", "drilldown")
 drill_options = ["All Selected Categories"] + sorted(df["category"].dropna().unique().tolist())
 chosen_cat = st.selectbox("Select category to drill down", drill_options)
 drill_df = prod_metrics if chosen_cat == "All Selected Categories" else prod_metrics[prod_metrics["category"] == chosen_cat]
