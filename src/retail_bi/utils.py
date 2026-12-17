@@ -6,6 +6,13 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+import os
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from typing import Iterator
+
+from .exceptions import WarehouseError
+
 # # Créer un système de journalisation
 logger = logging.getLogger("retail_bi")
 
@@ -51,3 +58,22 @@ def timed(func: Callable[..., Any]) -> Callable[..., Any]:
                 duration_s=round(time.perf_counter() - start, 3),
             )
     return wrapper
+
+
+@contextmanager
+def refresh_lock(path: Path) -> Iterator[None]:
+    """Prevent two refreshes from writing the warehouse at the same time."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError as exc:
+        raise WarehouseError(
+            f"another refresh is running (lock file: {path}). "
+            "Delete the file only if you are sure no run is active."
+        ) from exc
+    try:
+        with os.fdopen(fd, "w") as handle:
+            handle.write(f"pid={os.getpid()} at={datetime.now(timezone.utc).isoformat()}")
+        yield
+    finally:
+        path.unlink(missing_ok=True)

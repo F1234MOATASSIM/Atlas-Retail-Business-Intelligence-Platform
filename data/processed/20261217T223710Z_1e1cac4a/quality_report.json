@@ -1,0 +1,263 @@
+{
+  "run_id": "1e1cac4a",
+  "snapshot": "20261217T223710Z_1e1cac4a",
+  "generated_at": "2026-12-17T22:37:25.142269+00:00",
+  "policy": {
+    "stop_on_schema_error": true,
+    "max_rejection_rate": 0.05,
+    "date_start": "2025-01-01",
+    "date_end": "2026-11-30",
+    "any_failed_check_blocks_publication": true
+  },
+  "counts": {
+    "raw": 50100,
+    "duplicates_removed": 100,
+    "cancelled": 4955,
+    "rejected": 471,
+    "accepted": 44574
+  },
+  "rejection_counts": {
+    "order_conflicting_customer": 171,
+    "unknown_customer_id": 50,
+    "unknown_store_id": 50,
+    "invalid_discount": 50,
+    "invalid_quantity": 50,
+    "invalid_date": 50,
+    "unknown_product_id": 50
+  },
+  "checks": [
+    {
+      "rule": "schema_completeness",
+      "name": "fact_required_columns",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "schema_completeness",
+      "name": "products_required_columns",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "schema_completeness",
+      "name": "customers_required_columns",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "schema_completeness",
+      "name": "stores_required_columns",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "schema_completeness",
+      "name": "cancelled_required_columns",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "schema_completeness",
+      "name": "rejected_required_columns",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "schema_completeness",
+      "name": "fact_column_types",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "schema_completeness",
+      "name": "fact_keys_not_null",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "schema_completeness",
+      "name": "dimension_key_types",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "schema_completeness",
+      "name": "dimension_keys_not_null",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "uniqueness_integrity",
+      "name": "fact_line_id_unique",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "uniqueness_integrity",
+      "name": "products_product_id_unique",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "uniqueness_integrity",
+      "name": "customers_customer_id_unique",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "uniqueness_integrity",
+      "name": "stores_store_id_unique",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "uniqueness_integrity",
+      "name": "fact_product_id_exists_in_products",
+      "passed": true,
+      "failures": 0,
+      "detail": "orphan references"
+    },
+    {
+      "rule": "uniqueness_integrity",
+      "name": "fact_customer_id_exists_in_customers",
+      "passed": true,
+      "failures": 0,
+      "detail": "orphan references"
+    },
+    {
+      "rule": "uniqueness_integrity",
+      "name": "fact_store_id_exists_in_stores",
+      "passed": true,
+      "failures": 0,
+      "detail": "orphan references"
+    },
+    {
+      "rule": "business_validity",
+      "name": "quantity_positive_integer",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "business_validity",
+      "name": "order_date_valid_in_period",
+      "passed": true,
+      "failures": 0,
+      "detail": "2025-01-01 to 2026-11-30"
+    },
+    {
+      "rule": "business_validity",
+      "name": "discount_between_0_and_1",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "business_validity",
+      "name": "unit_price_non_negative",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "business_validity",
+      "name": "unit_cost_non_negative",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "business_validity",
+      "name": "order_has_single_customer_id",
+      "passed": true,
+      "failures": 0,
+      "detail": "orders with several values"
+    },
+    {
+      "rule": "business_validity",
+      "name": "order_has_single_order_date",
+      "passed": true,
+      "failures": 0,
+      "detail": "orders with several values"
+    },
+    {
+      "rule": "business_validity",
+      "name": "order_has_single_store_id",
+      "passed": true,
+      "failures": 0,
+      "detail": "orders with several values"
+    },
+    {
+      "rule": "reconciliation",
+      "name": "raw_equals_sum_of_parts",
+      "passed": true,
+      "failures": 0,
+      "detail": "raw=50100 | duplicates=100 + cancelled=4955 + rejected=471 + accepted=44574 = 50100"
+    },
+    {
+      "rule": "reconciliation",
+      "name": "cancelled_excluded_from_fact",
+      "passed": true,
+      "failures": 0,
+      "detail": "cancelled lines must not be in the fact table"
+    },
+    {
+      "rule": "reconciliation",
+      "name": "rejected_rows_have_reason",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "financial_consistency",
+      "name": "line_revenue_minus_cost_equals_profit",
+      "passed": true,
+      "failures": 0,
+      "detail": ""
+    },
+    {
+      "rule": "financial_consistency",
+      "name": "total_profit_equals_revenue_minus_cost",
+      "passed": true,
+      "failures": 0,
+      "detail": "revenue=593,346,350.59 cost=512,209,206.11 profit=81,137,144.48 MAD"
+    },
+    {
+      "rule": "financial_consistency",
+      "name": "total_revenue_matches_recomputation",
+      "passed": true,
+      "failures": 0,
+      "detail": "stored=593,346,350.59 recomputed=593,346,342.17"
+    },
+    {
+      "rule": "financial_consistency",
+      "name": "total_cost_matches_recomputation",
+      "passed": true,
+      "failures": 0,
+      "detail": "stored=512,209,206.11 recomputed=512,209,206.11"
+    },
+    {
+      "rule": "quality_policy",
+      "name": "rejection_rate_below_threshold",
+      "passed": true,
+      "failures": 0,
+      "detail": "rate=1.05% (max 5%)"
+    }
+  ],
+  "failed_checks": [],
+  "publishable": true
+}
