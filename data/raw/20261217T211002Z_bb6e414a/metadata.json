@@ -1,0 +1,37 @@
+{
+  "run_id": "bb6e414a",
+  "sources": [
+    {
+      "run_id": "bb6e414a",
+      "source_name": "sales",
+      "extracted_at": "2026-12-17T21:10:02.786078+00:00",
+      "row_count": 50100,
+      "snapshot_file": "sales.parquet",
+      "duration_s": 0.042
+    },
+    {
+      "run_id": "bb6e414a",
+      "source_name": "products",
+      "extracted_at": "2026-12-17T21:10:03.088324+00:00",
+      "row_count": 100,
+      "snapshot_file": "products.parquet",
+      "duration_s": 0.301
+    },
+    {
+      "run_id": "bb6e414a",
+      "source_name": "customers",
+      "extracted_at": "2026-12-17T21:10:03.088324+00:00",
+      "row_count": 1000,
+      "snapshot_file": "customers.parquet",
+      "duration_s": 0.003
+    },
+    {
+      "run_id": "bb6e414a",
+      "source_name": "stores",
+      "extracted_at": "2026-12-17T21:10:03.099981+00:00",
+      "row_count": 8,
+      "snapshot_file": "stores.parquet",
+      "duration_s": 0.009
+    }
+  ]
+}

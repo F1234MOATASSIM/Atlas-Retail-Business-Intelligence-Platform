@@ -442,8 +442,7 @@ print("Maximum quantity:", sales["quantity"].max())
 
 margin_types = (
     ["profitable"] * 70 +
-    ["low_margin"] * 20 +
-    ["loss"] * 10
+    ["low_margin"] * 30 
 )
 
 rng.shuffle(margin_types)
@@ -462,11 +461,8 @@ for index, product in products.iterrows():
     if product["margin_type"] == "profitable":
         price = rng.uniform(cost * 1.20, cost * 1.60)
 
-    elif product["margin_type"] == "low_margin":
-        price = rng.uniform(cost * 1.01, cost * 1.10)
-
     else:
-        price = rng.uniform(cost * 0.80, cost * 0.99)
+        price = rng.uniform(cost * 1.01, cost * 1.10)
 
     selling_prices.append(round(price, 2))
 
@@ -485,11 +481,13 @@ print(sales[["product_id", "unit_price_mad"]].head(10))
 
 # Generate discount rates
 
-sales["discount_rate"] = rng.uniform(
-    0,
-    1,
-    size=len(sales)
-).round(2)
+sales["discount_rate"] = rng.choice(
+    [0, 0.05, 0.10, 0.15, 0.20,
+     0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90, 1.00],
+    size=len(sales),
+    p=[0.50, 0.10, 0.10, 0.10, 0.10,
+       0.02, 0.02, 0.02, 0.01, 0.01, 0.01, 0.005, 0.005]
+)
 
 print("Discount rates generated successfully!")
 print(sales[["line_id", "unit_price_mad", "discount_rate"]].head(10))

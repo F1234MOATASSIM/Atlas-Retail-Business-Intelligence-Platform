@@ -1,0 +1,18 @@
+{
+  "counts": {
+    "raw": 50100,
+    "duplicates_removed": 100,
+    "cancelled": 4955,
+    "rejected": 471,
+    "accepted": 44574
+  },
+  "rejection_counts": {
+    "order_conflicting_customer": 171,
+    "unknown_store_id": 50,
+    "unknown_customer_id": 50,
+    "invalid_discount": 50,
+    "invalid_quantity": 50,
+    "invalid_date": 50,
+    "unknown_product_id": 50
+  }
+}
