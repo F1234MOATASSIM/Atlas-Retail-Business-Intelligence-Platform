@@ -12,6 +12,7 @@ from retail_bi.kpis import (Filters, apply_filters, calendar_bounds,
 from retail_bi.load import open_warehouse
 
 pd.set_option("display.width", 160)
+pd.set_option("display.max_columns", None)
 pd.set_option("display.float_format", lambda v: f"{v:,.2f}")
 
 sales = load_sales()
@@ -61,6 +62,7 @@ print(series[["month", "net_revenue", "revenue_growth_pct", "is_partial"]].to_st
 
 print("\n=== 7. Worst products (Agadir, by gross profit) ===")
 prod = group_metrics(agadir, ["product_id", "product_name"])
+print(f"Median units (Agadir): {prod['units_sold'].median():.0f}")
 print(prod.sort_values("gross_profit").head(5)
       [["product_name", "units_sold", "net_revenue", "gross_profit", "gross_margin_pct"]])
 low = prod[(prod["units_sold"] >= prod["units_sold"].median()) & (prod["gross_margin_pct"] <= 10)]
