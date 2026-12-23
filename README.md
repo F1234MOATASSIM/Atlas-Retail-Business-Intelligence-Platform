@@ -30,8 +30,19 @@ Retail_BI/
 ├── api/
 │   └── serve_api.py            # Local REST API serving stores.json
 │
+├── dashboard/
+│   ├── app.py
+│   ├── components.py
+│   ├── pages/
+│   │   ├── 1_executive_overview.py
+│   │   ├── 2_product_performance.py
+│   │   ├── 3_store_performance.py
+│   │   ├── 4_customer_analytics.py
+│   │   └── 5_data_quality_detail.py
+│   └── assets/
+│       └── shopping_cart.jpeg
 ├── data/
-│   ├── source/                 # Generated sources (not in Git)
+│   ├── source/                 # Generated sources 
 │   │   ├── clean/
 │   │   └── dirty/
 │   ├── raw/                    # Immutable timestamped Parquet snapshots
@@ -39,6 +50,11 @@ Retail_BI/
 │   └── rejected/               # Quarantined rows with reject_reason
 │
 ├── docs/
+│   ├── contribution_log.md
+│   ├── presentation/
+│   │   └── Atlas_Retail_Presentation.pdf
+│   └── Rapport du projet/
+│       └── Atlas_Retail_rapport.pdf
 │   ├── data_dictionary.md
 │   ├── anomaly_manifest.md
 │   ├── extraction.md           # Extraction design and metadata
@@ -54,6 +70,7 @@ Retail_BI/
 │
 ├── scripts/
 │   ├── generate_data.py
+│   └── benchmark.py
 │   ├── extract_stores.py
 │   ├── generate_dirty_data.py
 │   ├── check_anomalies.py
@@ -75,6 +92,7 @@ Retail_BI/
 │       └── load.py             # DuckDB loading and safe publication
 │
 ├── tests/
+│   ├── test_generation.py
 │   ├── conftest.py
 │   ├── test_transform.py
 │   ├── test_validate.py
@@ -95,8 +113,11 @@ Retail_BI/
 
 * Install the project dependencies:
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
+
+Open the project root folder in VS Code.
+The workspace settings configure the source directory for Python imports.
 
 ## 5. Data Generation
 
@@ -122,6 +143,17 @@ python scripts/generate_dirty_data.py
 The resulting file is:
 
 - `sales_dirty.csv`
+
+### Generation Rules
+
+- Fixed random seed: 42 for reproducibility.
+- Sales period: January 1, 2025 to November 30, 2026.
+- 70 profitable products and 30 low-margin products.
+- Profitable products have selling prices 20% to 60% above unit cost.
+- Low-margin products have selling prices 1% to 10% above unit cost.
+- Discounts are generated using a weighted distribution, with values between 0 and 1.
+- Seasonal variations include Ramadan, Eid al-Fitr, Eid al-Adha,
+  summer and back-to-school periods.
 
 ## 6. REST API
 
@@ -379,10 +411,9 @@ Warehouse tests also cover idempotent loading, foreign key integrity,
 financial consistency, read-only access and preservation of the
 previous warehouse after a failed load.
 
-Latest test results: 39 passed, including 9 warehouse tests.
+Latest test results: **57 tests passed.**
 
-
-## 12. Dashboard (Streamlit + Plotly)
+## 15. Dashboard (Streamlit + Plotly)
 
 Prerequisite: the warehouse is published (section 10).
 
@@ -396,9 +427,11 @@ city, category, segment) apply to every card, chart and table. All KPIs come
 from `retail_bi.kpis`. The data is cached and refreshes when a new warehouse
 is published. Tests: `python -m pytest tests/test_dashboard.py -v`.
 
-##  13. Project Deliverables
 
-The final project documents are available in the repository:
+## 16. Project Deliverables
+
+The final project documents are available in the `docs/` directory:
 
 - **Technical Report (PDF):** [View Technical Report](docs/Rapport%20du%20projet/Atlas_Retail_rapport.pdf)
 - **Project Presentation (PDF):** [View Project Presentation](docs/presentation/Atlas_Retail_Presentation.pdf)
+- **Team Contribution Log:** [View Contribution Log](docs/contribution_log.md)
