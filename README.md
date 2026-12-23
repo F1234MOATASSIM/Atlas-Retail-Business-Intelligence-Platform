@@ -395,3 +395,10 @@ Customer analytics, Data quality & detail. Global filters (period, store
 city, category, segment) apply to every card, chart and table. All KPIs come
 from `retail_bi.kpis`. The data is cached and refreshes when a new warehouse
 is published. Tests: `python -m pytest tests/test_dashboard.py -v`.
+
+##  13. Project Deliverables
+
+The final project documents are available in the repository:
+
+- **Technical Report (PDF):** [View Technical Report](docs/Rapport%20du%20projet/Atlas_Retail_rapport.pdf)
+- **Project Presentation (PDF):** [View Project Presentation](docs/presentation/Atlas_Retail_Presentation.pdf)
